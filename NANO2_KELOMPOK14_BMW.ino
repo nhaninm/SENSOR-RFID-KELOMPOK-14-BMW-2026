@@ -1,0 +1,71 @@
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <SoftwareSerial.h>
+
+SoftwareSerial uart(2, 3);
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+String dataMasuk = "";
+
+void setup() {
+   Serial.begin(9600);
+
+  uart.begin(9600);
+
+  Wire.begin();
+
+  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) { 
+    Serial.println(F("SSD1306 allocation failed"));
+    for(;;);
+  }
+
+  delay(2000);
+  display.clearDisplay();
+
+  display.setTextSize(1);
+  display.setTextColor(WHITE);
+  display.setCursor(0, 10);
+  display.println("NANO 2 READY v1");
+  display.display(); 
+
+  delay(1000);
+}
+
+
+void loop() {
+
+  while (uart.available()) {
+
+    char c = uart.read();
+
+    if (c == '\n') {
+
+      Serial.print("Data dari Nano 1: ");
+      Serial.println(dataMasuk);
+
+      display.clearDisplay();
+
+      display.setTextSize(1);
+      display.setCursor(0, 0);
+      display.println("DATA DARI NANO 1:");
+
+      display.setTextSize(2);
+      display.setCursor(0, 20);
+      display.println(dataMasuk);
+
+      display.display();
+      
+
+      dataMasuk = "";
+    }
+
+    else {
+      dataMasuk += c;
+    }
+  }
+}
